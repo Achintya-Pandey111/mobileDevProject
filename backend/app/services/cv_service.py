@@ -47,6 +47,43 @@ class ComputerVisionService:
         return smoothed
 
     @staticmethod
+    def extract_rgb_metrics(roi: np.ndarray, reference_offsets: Tuple[float, float, float] = (0.0, 0.0, 0.0)) -> Dict[str, float]:
+        """
+        Extract mean and standard deviation of RGB channels.
+        Applies white-balance baseline normalization if calibration offsets provided.
+        """
+        # Convert OpenCV BGR to RGB
+        rgb_roi = cv2.cvtColor(roi, cv2.COLOR_BGR2RGB)
+        
+        mean_r = float(np.mean(rgb_roi[:, :, 0])) - reference_offsets[0]
+        mean_g = float(np.mean(rgb_roi[:, :, 1])) - reference_offsets[1]
+        mean_b = float(np.mean(rgb_roi[:, :, 2])) - reference_offsets[2]
+
+        # Clamp values to valid [0, 255] range
+        mean_r = max(0.0, min(255.0, mean_r))
+        mean_g = max(0.0, min(255.0, mean_g))
+        mean_b = max(0.0, min(255.0, mean_b))
+
+        std_r = float(np.std(rgb_roi[:, :, 0]))
+        std_g = float(np.std(rgb_roi[:, :, 1]))
+        std_b = float(np.std(rgb_roi[:, :, 2]))
+
+        eps = 1e-4
+        blue_red_ratio = mean_b / (mean_r + eps)
+        blue_green_ratio = mean_b / (mean_g + eps)
+
+        return {
+            "red": round(mean_r, 2),
+            "green": round(mean_g, 2),
+            "blue": round(mean_b, 2),
+            "std_r": round(std_r, 2),
+            "std_g": round(std_g, 2),
+            "std_b": round(std_b, 2),
+            "blue_red_ratio": round(blue_red_ratio, 3),
+            "blue_green_ratio": round(blue_green_ratio, 3),
+        }
+
+    @staticmethod
     def check_quality(roi: np.ndarray) -> Tuple[bool, List[str]]:
         """Validate illumination and specular reflections."""
         warnings = []
