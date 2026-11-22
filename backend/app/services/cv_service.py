@@ -84,6 +84,50 @@ class ComputerVisionService:
         }
 
     @staticmethod
+    def extract_hsv_metrics(roi: np.ndarray) -> Dict[str, float]:
+        """
+        Convert to HSV color space to decouple chromaticity from illumination intensity.
+        Returns hue in degrees [0, 360], saturation [0, 1], and value [0, 1].
+        """
+        hsv_roi = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+        
+        # OpenCV Hue is [0, 179] -> scale to [0, 360]
+        mean_h = float(np.mean(hsv_roi[:, :, 0])) * 2.0
+        # OpenCV Saturation and Value are [0, 255] -> scale to [0, 1]
+        mean_s = float(np.mean(hsv_roi[:, :, 1])) / 255.0
+        mean_v = float(np.mean(hsv_roi[:, :, 2])) / 255.0
+
+        return {
+            "hue": round(mean_h, 1),
+            "saturation": round(mean_s, 3),
+            "value": round(mean_v, 3),
+        }
+
+    @staticmethod
+    def extract_full_colorimetry(
+        roi: np.ndarray,
+        reference_offsets: Tuple[float, float, float] = (0.0, 0.0, 0.0)
+    ) -> Dict[str, Any]:
+        """
+        Extract complete multi-spectral and chromatic feature set
+        required for the Random Forest MBRT reduction classification model.
+        """
+        rgb_data = ComputerVisionService.extract_rgb_metrics(roi, reference_offsets)
+        hsv_data = ComputerVisionService.extract_hsv_metrics(roi)
+        
+        r, g, b = rgb_data["red"], rgb_data["green"], rgb_data["blue"]
+        total_intensity = r + g + b + 1e-4
+        blue_fraction = b / total_intensity
+        # Decolorization index increases as blue dye is reduced into colorless leucomethylene blue
+        decolorization_index = max(0.0, min(1.0, 1.0 - blue_fraction))
+
+        return {
+            **rgb_data,
+            **hsv_data,
+            "decolorization_index": round(decolorization_index, 3),
+        }
+
+    @staticmethod
     def check_quality(roi: np.ndarray) -> Tuple[bool, List[str]]:
         """Validate illumination and specular reflections."""
         warnings = []
