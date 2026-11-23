@@ -1,0 +1,75 @@
+{
+  "dataset_samples": 1800,
+  "test_samples": 360,
+  "classes": [
+    "high",
+    "inconclusive",
+    "low",
+    "moderate"
+  ],
+  "accuracy": 0.9917,
+  "macro_metrics": {
+    "precision": 0.9899,
+    "recall": 0.9939,
+    "f1_score": 0.9919
+  },
+  "weighted_metrics": {
+    "precision": 0.9918,
+    "recall": 0.9917,
+    "f1_score": 0.9917
+  },
+  "confusion_matrix": [
+    [
+      63,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      13,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      176,
+      1
+    ],
+    [
+      2,
+      0,
+      0,
+      105
+    ]
+  ],
+  "per_class_metrics": {
+    "high": {
+      "precision": 0.9692,
+      "recall": 1.0,
+      "f1_score": 0.9844,
+      "support": 63
+    },
+    "inconclusive": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 13
+    },
+    "low": {
+      "precision": 1.0,
+      "recall": 0.9944,
+      "f1_score": 0.9972,
+      "support": 177
+    },
+    "moderate": {
+      "precision": 0.9906,
+      "recall": 0.9813,
+      "f1_score": 0.9859,
+      "support": 107
+    }
+  },
+  "dataset_nature": "synthetic_laboratory_calibration",
+  "scientific_disclaimer": "Metrics evaluated on synthetic validation data. Field clinical validation required before commercial adoption."
+}
