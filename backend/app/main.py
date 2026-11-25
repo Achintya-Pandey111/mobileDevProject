@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import init_db
-from app.api.routes import analyze
+from app.api.routes import analyze, hardware
 
 # Initialize Database tables
 init_db()
@@ -26,6 +26,7 @@ app.add_middleware(
 
 # Include Routers
 app.include_router(analyze.router, prefix=settings.API_V1_STR, tags=["Analysis & Inference"])
+app.include_router(hardware.router, prefix=settings.API_V1_STR, tags=["Hardware & Telemetry"])
 
 @app.get("/api/health", tags=["Health"])
 def health_check():
