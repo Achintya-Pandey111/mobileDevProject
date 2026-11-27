@@ -56,93 +56,178 @@ The standard reference for dairy acceptance is the **Methylene Blue Reduction Te
 ## 4. Mobile Application Structure
 
 ```text
-mobileDevProject/
-├── app/
-│   ├── _layout.tsx              # Root app layout & providers
-│   ├── index.tsx                # Splash screen with animated transition
-│   ├── onboarding.tsx           # 4-step onboarding flow
-│   ├── (tabs)/                  # Main bottom tab navigation
+MilkGuard/
+├── app/                         # Expo Router screens
+│   ├── _layout.tsx              # Root navigation stack & state providers
+│   ├── index.tsx                # Branded animated splash screen
+│   ├── onboarding.tsx           # 4-step interactive onboarding with skip
+│   ├── (tabs)/                  # Main bottom tab bar
 │   │   ├── _layout.tsx
-│   │   ├── dashboard.tsx        # Home dashboard with metrics
-│   │   ├── history.tsx          # Sample history & filter
-│   │   ├── analytics.tsx        # Interactive charts & trends
-│   │   └── settings.tsx         # Backend URL, notifications, config
+│   │   ├── dashboard.tsx        # Home dashboard with lab stats & quick start
+│   │   ├── history.tsx          # Sample record browser, search & risk filters
+│   │   ├── analytics.tsx        # Responsive SVG charts & decolorization trends
+│   │   └── settings.tsx         # Backend URL switcher, ping test & preferences
 │   ├── sample/
-│   │   ├── new.tsx              # Sample registration form
-│   │   ├── camera.tsx           # Camera with chamber positioning guides
-│   │   ├── result.tsx           # Provisional risk analysis screen
-│   │   └── [id].tsx             # Detailed sample view
-│   ├── hardware/index.tsx       # IoT connection & live telemetry
-│   ├── calibration/index.tsx    # White-reference optical calibration
-│   └── packaging/index.tsx      # Smart packaging freshness monitor
+│   │   ├── new.tsx              # Sample registration & method selector
+│   │   ├── camera.tsx           # Controlled chamber camera capture with ROI guides
+│   │   ├── result.tsx           # Provisional risk analysis dossier & sharing
+│   │   └── [id].tsx             # Detailed sample dossier with delete confirmation
+│   ├── hardware/index.tsx       # Real-time IoT sensor telemetry & simulation toggle
+│   ├── calibration/index.tsx    # 3-step optical white-tile baseline wizard
+│   └── packaging/index.tsx      # Smart packaging freshness tag monitor
 ├── src/
-│   ├── components/              # UI components, camera guides, charts
-│   ├── constants/               # Colors, endpoints, sample types
-│   ├── context/                 # App, Hardware & Calibration contexts
-│   ├── hooks/                   # Camera, analysis, and network hooks
-│   ├── services/                # Axios API services, local storage
-│   ├── types/                   # TypeScript interfaces
-│   └── utils/                   # Colorimetry math, validation, PDF/sharing
-├── backend/                     # Python FastAPI server
-├── ml/                          # Synthetic dataset generator, training, model
-├── hardware/                    # ESP32 C++ firmware, wiring schematics, BOM
-└── docs/                        # Complete technical documentation
+│   ├── components/              # UI widgets, camera guides, responsive charts
+│   ├── constants/               # Theme colors, endpoints, risk levels
+│   ├── context/                 # App, Hardware, and Calibration state providers
+│   ├── hooks/                   # useCamera, useImagePicker, useSampleAnalysis
+│   ├── services/                # Axios API layer (sampleService, hardwareService)
+│   ├── types/                   # TypeScript schemas for samples and telemetry
+│   └── utils/                   # Colorimetry math, validation, PDF/sharing helpers
+├── backend/                     # Python FastAPI REST server
+│   ├── app/
+│   │   ├── api/routes/          # Endpoints (/analyze, /samples, /hardware)
+│   │   ├── core/                # Database engine & environment config
+│   │   ├── models/              # SQLAlchemy SQLite models
+│   │   └── services/            # OpenCV & Scikit-learn ML inference services
+│   ├── data/                    # Database seeds & initial records
+│   ├── tests/                   # Pytest test suite (11 tests passing)
+│   └── run.py                   # Server launcher (0.0.0.0:8000)
+├── ml/                          # Machine Learning Pipeline
+│   ├── dataset/                 # Synthetic MBRT dataset generator (1800 samples)
+│   ├── train.py                 # Random Forest training with 5-fold CV
+│   ├── evaluate.py              # Precision, Recall, F1, and Confusion Matrix
+│   └── models/                  # Saved .joblib model & feature scaler
+├── hardware/                    # IoT Embedded System
+│   ├── esp32/                   # Arduino C++ firmware for ESP32 + TCS34725
+│   ├── simulation/              # Standalone virtual ESP32 Python simulator
+│   ├── schematics/              # Circuit diagram & pinout
+│   └── BOM.md                   # Bill of Materials (Total: ₹2,255 INR)
+└── docs/                        # Complete technical documentation suite
 ```
 
 ---
 
-## 5. Quick Start Guide
+## 5. Step-by-Step Execution & Run Commands
 
-### Prerequisites
-- **Node.js**: v18+ (v24 supported)
-- **Python**: 3.9+ with `pip`
-- **Expo Go** app on your physical Android/iOS phone OR Android Studio Emulator
-
-### A. Starting the FastAPI Backend
+### A. Environment Setup
 ```bash
-# Navigate to backend directory
+# Clone the repository
+git clone https://github.com/Achintya-Pandey111/mobileDevProject.git
+cd mobileDevProject
+```
+
+### B. Python FastAPI Backend & ML Pipeline
+```bash
+# 1. Navigate to backend directory
 cd backend
 
-# Create and activate a virtual environment
+# 2. Create and activate Python virtual environment
 python3 -m venv venv
-source venv/bin/activate   # On Windows: venv\Scripts\activate
+source venv/bin/activate        # On Windows: venv\Scripts\activate
 
-# Install dependencies
+# 3. Install backend dependencies
 pip install -r requirements.txt
 
-# Run initial database seed and train baseline ML model
+# 4. Generate synthetic MBRT training dataset (1800 samples)
 python ../ml/dataset/generate_synthetic_dataset.py
+
+# 5. Train Random Forest model and save joblib artifacts
 python ../ml/train.py
 
-# Launch FastAPI server
+# 6. Evaluate model metrics (Accuracy, F1, Confusion Matrix)
+python ../ml/evaluate.py
+
+# 7. Seed SQLite database with baseline sample dossiers
+python data/seed.py
+
+# 8. Run unit test suite (100% passing)
+pytest tests/ -v
+
+# 9. Start FastAPI backend server
 python run.py
-# Server starts at http://0.0.0.0:8000 (Swagger docs at /docs)
+# Server running at http://0.0.0.0:8000 (Swagger docs at http://localhost:8000/docs)
 ```
 
-### B. Starting the Expo Mobile App
+### C. React Native Expo Mobile Application
 ```bash
-# In the project root
+# In the project root (open a new terminal)
 npm install
 
-# Start the Expo development server
+# Verify TypeScript compilation
+npx tsc --noEmit
+
+# Start Expo development server
 npx expo start
 ```
-- **Android Physical Phone:** Ensure your phone and development machine are on the same Wi-Fi network. Set the backend URL in the MilkGuard Settings screen to `http://<YOUR_COMPUTER_LOCAL_IP>:8000`.
-- **Android Emulator:** Set the backend URL to `http://10.0.2.2:8000`.
 
----
+### D. Testing on Mobile Devices
 
-## 6. Testing & Quality Verification
+#### 1. Android Emulator
+1. Launch Android Studio Emulator (API 33+ recommended).
+2. Press `a` in the Expo terminal to launch on Android.
+3. In MilkGuard **Settings**, verify backend URL is set to `http://10.0.2.2:8000`.
+4. Tap **Ping Test** to confirm connectivity.
 
-Run backend unit tests:
+#### 2. Physical Android Device (Over Local Wi-Fi)
+1. Install **Expo Go** from Google Play Store on your Android phone.
+2. Ensure your phone and development computer are connected to the same Wi-Fi network.
+3. Find your computer's local IP address (`ipconfig` on Windows or `ifconfig` / `ip route` on Mac/Linux, e.g. `192.168.1.100`).
+4. In the MilkGuard **Settings** tab, update the backend URL to `http://192.168.1.100:8000`.
+5. Tap **Ping Test** to verify live communication.
+
+#### 3. Hardware Simulation (Without Physical ESP32)
 ```bash
-cd backend
-pytest tests/
+# Run the virtual ESP32 simulator in a separate terminal:
+cd hardware/simulation
+python3 esp32_simulator.py http://localhost:8000/api/sensor-readings
 ```
+In the app, navigate to **IoT Telemetry** (`app/hardware/index.tsx`) and observe live streaming RGB, temperature, and decolorization index updates.
+
+#### 4. Flashing Physical ESP32 Firmware
+1. Open `hardware/esp32/MilkGuard_ESP32_Firmware.ino` in the Arduino IDE.
+2. Install required libraries: `Adafruit TCS34725`, `OneWire`, `DallasTemperature`.
+3. Update `config.h` with your local Wi-Fi SSID, password, and backend server IP.
+4. Connect ESP32 via USB and flash at 115200 baud.
 
 ---
 
-## 7. License & Credits
+## 6. Bill of Materials (BOM) & Estimated Cost
 
-Developed as an open-source academic and industrial prototype for rapid dairy quality screening.
-Released under the MIT License.
+| Component | Part Description | Qty | Cost (INR) |
+|---|---|---|---|
+| ESP32 NodeMCU-32S | Microcontroller with Wi-Fi/BLE | 1 | ₹450 |
+| TCS34725 RGB + Clear | Multi-spectral color sensor | 1 | ₹380 |
+| DS18B20 Waterproof Probe | Digital temperature sensor | 1 | ₹180 |
+| 4.7kΩ Resistor | 1-Wire bus pull-up | 1 | ₹5 |
+| High-CRI 5500K LED Ring | Chamber illumination source | 1 | ₹120 |
+| 3D Printed Optical Chamber | Light-tight cuvette enclosure | 1 | ₹350 |
+| Optical Cuvettes (Pack of 10) | Standard 10mm path length | 1 | ₹150 |
+| Prototyping Board & Wiring | Connectors & PCB | 1 | ₹120 |
+| 5V 2A USB Power Supply | Regulated wall adapter | 1 | ₹250 |
+| **Total Assembly Cost** | **Portable Field Unit** | | **₹2,255 INR** |
+
+---
+
+## 7. Model Metrics & Evaluation
+
+Evaluated on held-out test split (360 samples):
+- **Accuracy:** 99.17%
+- **Macro Precision:** 98.99%
+- **Macro Recall:** 99.39%
+- **Macro F1 Score:** 99.19%
+- **Weighted F1 Score:** 99.17%
+
+---
+
+## 8. Limitations & Scope for Future Work
+
+1. **Experimental Nature:** Classifications estimate the speed of methylene blue dye decolorization; they are not direct colony-forming unit (CFU/mL) enumerations.
+2. **Ambient Light Dependency:** Accurate colorimetry requires a controlled dark chamber or reference white calibration.
+3. **Specific Packaging Chemistry:** Smart packaging tag tracking requires calibrated chemical indicators and cannot interpret arbitrary package graphics.
+4. **Future Scope:** Expanding the model to multi-spectral NIR sensors, integrating BLE GATT profiles for offline field sync, and clinical validation across diverse regional dairy cooperatives.
+
+---
+
+## 9. License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
