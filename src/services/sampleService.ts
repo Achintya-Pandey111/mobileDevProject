@@ -8,7 +8,7 @@ import {
 import { SampleAnalysisResult } from '@/types/sample';
 
 export const sampleService = {
-  async checkHealth(): Promise<{ status: string; version: string }> {
+  async checkHealth(): Promise<{ status: string; version: string; service?: string; database?: string; ml_inference_ready?: boolean }> {
     const res = await apiClient.getInstance().get('/api/health');
     return res.data;
   },

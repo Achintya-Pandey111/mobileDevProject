@@ -82,6 +82,10 @@ class MachineLearningService:
             milk_type_encoded,
         ]])
 
+        # Optical Glare & Saturation screening
+        if r >= 245 and g >= 245 and b >= 245:
+            return "inconclusive", 0.95
+
         if self.model is not None and self.scaler is not None:
             try:
                 scaled = self.scaler.transform(feature_vector)

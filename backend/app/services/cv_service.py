@@ -140,7 +140,7 @@ class ComputerVisionService:
         elif mean_brightness > 240:
             warnings.append("OVEREXPOSED_GLARE: Saturation detected in optical region.")
 
-        if std_brightness < 8:
+        if std_brightness < 4:
             warnings.append("LOW_CONTRAST: Potential blur or occlusion detected.")
 
         is_valid = len(warnings) == 0
