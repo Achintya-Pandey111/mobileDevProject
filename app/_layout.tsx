@@ -12,7 +12,7 @@ export default function RootLayout() {
       <AppProvider>
         <HardwareProvider>
           <CalibrationProvider>
-            <StatusBar style="light" backgroundColor="#0F172A" />
+            <StatusBar style="light" />
             <Stack
               screenOptions={{
                 headerStyle: {

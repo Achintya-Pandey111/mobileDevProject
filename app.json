@@ -52,7 +52,12 @@
         {
           "photosPermission": "Allow MilkGuard to access your photos to analyze milk samples."
         }
-      ]
+      ],
+      "expo-asset",
+      "expo-font",
+      "expo-sharing",
+      "expo-splash-screen",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true
